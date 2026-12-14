@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jungian Cognitive Function Assessment — 100-Item Inventory</title>
+  <!-- Tailwind CSS CDN for responsive layout and utility styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter for crisp UI typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Editorial Palette & Typography Tokens */
+    :root {
+      --bg-alabaster: #F8F7F4;
+      --bg-card: #FFFFFF;
+      --border-warm: #E5E2DC;
+      --text-charcoal: #1E242B;
+      --text-slate: #5A6470;
+      --accent-indigo: #2B3A67;
+      --accent-indigo-hover: #202C50;
+      --accent-gold: #B08D57;
+      --accent-gold-soft: #F6F0E4;
+
+      /* Function Family Colors */
+      --family-thinking: #2B3A67;
+      --family-thinking-bg: #EEF1F8;
+      --family-feeling: #B85D4B;
+      --family-feeling-bg: #FAF0EE;
+      --family-sensation: #3D6B52;
+      --family-sensation-bg: #EEF5F1;
+      --family-intuition: #6B447A;
+      --family-intuition-bg: #F4EFF7;
+    }
+
+    body {
+      background-color: var(--bg-alabaster);
+      color: var(--text-charcoal);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-serif-editorial {
+      font-family: Georgia, 'Times New Roman', Times, serif;
+    }
+
+    /* Smooth animated progress & chart bars */
+    .bar-fill {
+      transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Custom Likert button styling */
+    .likert-btn {
+      transition: all 0.15s ease;
+      border: 1.5px solid var(--border-warm);
+      background-color: #FFFFFF;
+      color: var(--text-charcoal);
+    }
+    .likert-btn:hover {
+      border-color: var(--accent-indigo);
+      background-color: #F4F6FA;
+    }
+    .likert-btn.selected {
+      background-color: var(--accent-indigo);
+      border-color: var(--accent-indigo);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(43, 58, 103, 0.22);
+    }
+
+    /* Part II Forced Choice card styling */
+    .choice-card {
+      transition: all 0.15s ease;
+      border: 1.5px solid var(--border-warm);
+      background-color: #FFFFFF;
+    }
+    .choice-card:hover {
+      border-color: var(--accent-indigo);
+      background-color: #F9FAFC;
+    }
+    .choice-card.selected {
+      border-color: var(--accent-indigo);
+      background-color: #F0F3FA;
+      box-shadow: 0 2px 8px rgba(43, 58, 103, 0.12);
+    }
+
+    /* Step dot indicator */
+    .step-pill {
+      transition: all 0.15s ease;
+    }
+
+    /* Toast notification */
+    #toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    /* Clean Print / Save PDF styles */
+    @media print {
+      body {
+        background-color: #FFFFFF !important;
+        color: #111111 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-break-avoid {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .print-card {
+        box-shadow: none !important;
+        border: 1px solid #D1CDC4 !important;
+      }
+      main {
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Assessment Header (Visible only during Assessment View) -->
+  <header id="assessment-header" class="hidden sticky top-0 z-30 bg-[#F8F7F4]/95 backdrop-blur border-b border-[#E5E2DC] no-print">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="showWelcomeView()" class="text-sm font-medium text-[#5A6470] hover:text-[#2B3A67] transition-colors flex items-center gap-1" title="Return to Overview">
+            <span>&larr;</span>
+            <span class="hidden sm:inline">Overview</span>
+          </button>
+          <span class="text-[#E5E2DC]">|</span>
+          <span id="header-step-label" class="text-sm font-semibold text-[#1E242B]">Step 1 of 9</span>
+          <span id="header-part-badge" class="text-xs font-medium px-2 py-0.5 rounded-full bg-[#F6F0E4] text-[#8C6D3F] border border-[#E6D7BC]">Part I · Likert Scale</span>
+        </div>
+        <div class="text-sm font-medium text-[#2B3A67]">
+          <span id="header-answered-count">0</span> / 100 answered
+        </div>
+      </div>
+
+      <!-- Overall Progress Bar -->
+      <div class="w-full h-2 bg-[#E5E2DC] rounded-full overflow-hidden mb-2.5">
+        <div id="header-progress-bar" class="h-full bg-[#2B3A67] rounded-full bar-fill" style="width: 0%;"></div>
+      </div>
+
+      <!-- Quick Step Navigation Pills -->
+      <div id="step-nav-pills" class="flex items-center justify-between gap-1 overflow-x-auto pb-0.5">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+    <!-- ==================== VIEW 1: WELCOME / INTRO ==================== -->
+    <section id="view-welcome" class="space-y-8">
+      <div class="bg-white border border-[#E5E2DC] rounded-2xl p-6 sm:p-10 shadow-sm">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F6F0E4] border border-[#E6D7BC] text-xs font-semibold tracking-wide uppercase text-[#8C6D3F] mb-5">
+          Based on Carl Jung’s Psychological Types
+        </div>
+
+        <h1 class="font-serif-editorial text-3xl sm:text-4xl font-bold text-[#1E242B] tracking-tight leading-tight">
+          Jungian Cognitive Function Assessment
+        </h1>
+        <p class="mt-2 text-lg text-[#5A6470] font-normal">
+          100-Item Inventory of the 8 Psychological Types
+        </p>
+
+        <div class="mt-6 pt-6 border-t border-[#E5E2DC] grid grid-cols-1 md:grid-cols-2 gap-5 text-sm leading-relaxed text-[#5A6470]">
+          <div class="bg-[#F8F7F4] rounded-xl p-4 border border-[#E5E2DC]">
+            <h2 class="font-semibold text-[#1E242B] mb-1.5 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-[#2B3A67] text-white text-xs flex items-center justify-center">I</span>
+              Part I: Cognitive Function Inventory (Items 1–96)
+            </h2>
+            <p>
+              Rate 96 statements on a 1–5 scale (12 items per function). Answer according to your <strong class="text-[#1E242B]">natural, lifelong cognitive default</strong>—how your mind automatically operates when unguarded—rather than learned job skills or aspirations.
+            </p>
+          </div>
+          <div class="bg-[#F8F7F4] rounded-xl p-4 border border-[#E5E2DC]">
+            <h2 class="font-semibold text-[#1E242B] mb-1.5 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-[#B08D57] text-white text-xs flex items-center justify-center">II</span>
+              Part II: Attitude &amp; Mode Calibration (Items 97–100)
+            </h2>
+            <p>
+              Four forced-choice pairs measuring your primary attitude (<strong class="text-[#1E242B]">Extraversion vs. Introversion</strong>) and cognitive mode (<strong class="text-[#1E242B]">Rational vs. Irrational</strong>), used to break close ties within 3 points.
+            </p>
+          </div>
+        </div>
+
+        <!-- Saved Progress Banner (shown dynamically if localStorage has data) -->
+        <div id="resume-banner" class="hidden mt-6 p-4 rounded-xl bg-[#EEF1F8] border border-[#CFD8EC] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p class="text-sm font-semibold text-[#2B3A67]">Saved Progress Detected</p>
+            <p id="resume-status-text" class="text-xs text-[#5A6470] mt-0.5">You have answered 0 of 100 questions.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="resumeAssessment()" class="px-5 py-2.5 rounded-xl bg-[#2B3A67] hover:bg-[#202C50] text-white text-sm font-semibold transition-colors shadow-sm">
+              Resume Assessment
+            </button>
+            <button type="button" onclick="openResetModal()" class="px-4 py-2.5 rounded-xl bg-white hover:bg-[#F8F7F4] text-[#5A6470] border border-[#E5E2DC] text-sm font-medium transition-colors">
+              Start Fresh
+            </button>
+          </div>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div id="welcome-primary-actions" class="mt-8 flex flex-wrap items-center gap-3">
+          <button type="button" id="btn-begin" onclick="startAssessment()" class="px-7 py-3.5 rounded-xl bg-[#2B3A67] hover:bg-[#202C50] text-white font-semibold text-base transition-colors shadow-sm">
+            Begin Assessment
+          </button>
+          <button type="button" onclick="loadSampleProfile()" class="px-5 py-3.5 rounded-xl bg-white hover:bg-[#F8F7F4] text-[#5A6470] hover:text-[#1E242B] border border-[#E5E2DC] font-medium text-sm transition-colors">
+            Preview with Sample Profile
+          </button>
+        </div>
+      </div>
+
+      <!-- The 4 Function Families Legend -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white border border-[#E5E2DC] rounded-xl p-3.5">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#2B3A67]"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#2B3A67]">Thinking</span>
+          </div>
+          <p class="text-xs text-[#5A6470]">Te &amp; Ti · Rational logic &amp; structural analysis</p>
+        </div>
+        <div class="bg-white border border-[#E5E2DC] rounded-xl p-3.5">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#B85D4B]"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#B85D4B]">Feeling</span>
+          </div>
+          <p class="text-xs text-[#5A6470]">Fe &amp; Fi · Rational values &amp; resonance</p>
+        </div>
+        <div class="bg-white border border-[#E5E2DC] rounded-xl p-3.5">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#3D6B52]"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#3D6B52]">Sensation</span>
+          </div>
+          <p class="text-xs text-[#5A6470]">Se &amp; Si · Irrational concrete reality &amp; memory</p>
+        </div>
+        <div class="bg-white border border-[#E5E2DC] rounded-xl p-3.5">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#6B447A]"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#6B447A]">Intuition</span>
+          </div>
+          <p class="text-xs text-[#5A6470]">Ne &amp; Ni · Irrational patterns &amp; foresight</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: PAGINATED ASSESSMENT ==================== -->
+    <section id="view-assessment" class="hidden space-y-6">
+      <!-- Page Title & Scale Reference -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h2 id="page-heading" class="font-serif-editorial text-2xl font-bold text-[#1E242B]">Section 1 of 8</h2>
+          <p id="page-subheading" class="text-sm text-[#5A6470] mt-1">Rate each statement from 1 (Rarely/Never) to 5 (Strongly/Consistently).</p>
+        </div>
+        <div id="scale-legend" class="hidden sm:flex items-center gap-3 text-xs text-[#5A6470] bg-white px-3.5 py-2 rounded-xl border border-[#E5E2DC]">
+          <span><strong class="text-[#1E242B]">1</strong> Rarely</span>
+          <span><strong class="text-[#1E242B]">2</strong> Slightly</span>
+          <span><strong class="text-[#1E242B]">3</strong> Moderately</span>
+          <span><strong class="text-[#1E242B]">4</strong> Usually</span>
+          <span><strong class="text-[#1E242B]">5</strong> Strongly</span>
+        </div>
+      </div>
+
+      <!-- Unanswered Validation Alert (hidden by default) -->
+      <div id="validation-banner" class="hidden p-4 rounded-xl bg-[#FAF0EE] border border-[#E5B8AF] text-sm text-[#8F3B2B] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="font-semibold">Some questions are still unanswered.</p>
+          <p id="validation-details" class="text-xs mt-0.5 text-[#7A3224]"></p>
+        </div>
+        <button type="button" id="btn-jump-unanswered" onclick="jumpToFirstUnanswered()" class="px-4 py-2 rounded-lg bg-[#B85D4B] hover:bg-[#9E4C3C] text-white text-xs font-semibold whitespace-nowrap transition-colors">
+          Jump to First Unanswered
+        </button>
+      </div>
+
+      <!-- Question Cards Container -->
+      <div id="questions-container" class="space-y-4">
+        <!-- Populated dynamically by JS -->
+      </div>
+
+      <!-- Bottom Page Navigation -->
+      <div class="pt-4 border-t border-[#E5E2DC] flex items-center justify-between gap-4">
+        <button type="button" id="btn-prev-page" onclick="prevPage()" class="px-5 py-3 rounded-xl bg-white hover:bg-[#F8F7F4] text-[#1E242B] border border-[#E5E2DC] text-sm font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+          &larr; Previous Page
+        </button>
+
+        <button type="button" id="btn-next-page" onclick="nextPage()" class="px-6 py-3 rounded-xl bg-[#2B3A67] hover:bg-[#202C50] text-white text-sm font-semibold transition-colors shadow-sm">
+          Next Page &rarr;
+        </button>
+
+        <button type="button" id="btn-calculate" onclick="attemptCalculate()" class="hidden px-7 py-3 rounded-xl bg-[#2B3A67] hover:bg-[#202C50] text-white text-sm font-semibold transition-colors shadow-sm">
+          Calculate My Jungian Profile
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RESULTS DASHBOARD ==================== -->
+    <section id="view-results" class="hidden space-y-8">
+
+      <!-- Top Utility Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 no-print">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-[#B08D57]">Assessment Complete</span>
+          <h1 class="font-serif-editorial text-2xl sm:text-3xl font-bold text-[#1E242B]">Your Jungian Cognitive Profile</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#F8F7F4] border border-[#E5E2DC] text-xs sm:text-sm font-medium text-[#1E242B] transition-colors">
+            Print / Save PDF
+          </button>
+          <button type="button" onclick="copySummary()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#F8F7F4] border border-[#E5E2DC] text-xs sm:text-sm font-medium text-[#1E242B] transition-colors">
+            Copy Summary
+          </button>
+          <button type="button" onclick="reviewAnswers()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#F8F7F4] border border-[#E5E2DC] text-xs sm:text-sm font-medium text-[#5A6470] transition-colors">
+            Review / Edit Answers
+          </button>
+          <button type="button" onclick="openResetModal()" class="px-3.5 py-2 rounded-xl bg-[#FAF0EE] hover:bg-[#F4DFDB] border border-[#E5B8AF] text-xs sm:text-sm font-medium text-[#9E4C3C] transition-colors">
+            Retake Test
+          </button>
+        </div>
+      </div>
+
+      <!-- Print-only Header -->
+      <div class="hidden print:block mb-4 border-b border-[#E5E2DC] pb-3">
+        <h1 class="font-serif-editorial text-2xl font-bold text-[#1E242B]">Jungian Cognitive Function Assessment — Profile Report</h1>
+        <p id="print-date" class="text-xs text-[#5A6470] mt-1"></p>
+      </div>
+
+      <!-- Hero Summary Card -->
+      <div class="bg-white border border-[#E5E2DC] rounded-2xl p-6 sm:p-8 shadow-sm print-card print-break-avoid">
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-6 border-b border-[#E5E2DC]">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#5A6470]">Dominant (Superior) Function</span>
+            <h2 id="res-dominant-title" class="font-serif-editorial text-3xl sm:text-4xl font-bold text-[#1E242B] mt-1">
+              Introverted Intuition (Ni)
+            </h2>
+            <p id="res-dominant-desc" class="text-sm text-[#5A6470] mt-2 max-w-2xl leading-relaxed"></p>
+          </div>
+          <div class="flex flex-col items-start md:items-end gap-2 shrink-0">
+            <div class="px-4 py-2 rounded-xl bg-[#2B3A67] text-white font-semibold text-sm tracking-wide shadow-sm" id="res-crossref-badge">
+              Ni + Te · INTJ
+            </div>
+            <div class="text-sm font-semibold text-[#1E242B]">
+              Score: <span id="res-dominant-score" class="text-[#2B3A67]">54</span> / 60
+            </div>
+          </div>
+        </div>
+
+        <!-- Tie-Breaker Transparency Banner (Shown only when Top1 - Top2 <= 3) -->
+        <div id="tie-breaker-banner" class="hidden mt-5 p-4 rounded-xl bg-[#F6F0E4] border border-[#E2CFAF] text-sm">
+          <div class="flex items-start gap-3">
+            <span class="mt-0.5 w-6 h-6 rounded-full bg-[#B08D57] text-white text-xs font-bold flex items-center justify-center shrink-0">!</span>
+            <div>
+              <h3 class="font-semibold text-[#6B4F24]">Tie-Breaker Calibration Applied</h3>
+              <p id="tie-breaker-text" class="text-[#5C4726] text-xs sm:text-sm mt-1 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Secondary Grid: Auxiliary, Inferior, and Part II Calibration -->
+        <div class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Auxiliary Function -->
+          <div class="bg-[#F8F7F4] rounded-xl p-4 border border-[#E5E2DC]">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#5A6470]">Auxiliary Function</span>
+            <div class="mt-1 flex items-baseline justify-between gap-2">
+              <h3 id="res-aux-title" class="font-serif-editorial text-lg font-bold text-[#1E242B]">Extraverted Thinking (Te)</h3>
+              <span id="res-aux-score" class="text-xs font-bold text-[#2B3A67]">48/60</span>
+            </div>
+            <p id="res-aux-meta" class="text-xs text-[#5A6470] mt-1">Opposite mode &amp; attitude ally</p>
+            <p id="res-aux-nuance" class="hidden text-xs text-[#8C6D3F] bg-[#F6F0E4] px-2.5 py-1.5 rounded-lg mt-2.5 border border-[#E6D7BC]"></p>
+          </div>
+
+          <!-- Inferior Function (Shadow Pole) -->
+          <div class="bg-[#F8F7F4] rounded-xl p-4 border border-[#E5E2DC]">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#5A6470]">Inferior Function (Shadow)</span>
+            <div class="mt-1 flex items-baseline justify-between gap-2">
+              <h3 id="res-inf-title" class="font-serif-editorial text-lg font-bold text-[#1E242B]">Extraverted Sensation (Se)</h3>
+              <span id="res-inf-score" class="text-xs font-bold text-[#5A6470]">22/60</span>
+            </div>
+            <p id="res-inf-rank" class="text-xs text-[#5A6470] mt-1">Rank #8 of 8 · Structural opposite</p>
+            <p id="res-inf-note" class="hidden text-xs text-[#2B3A67] bg-[#EEF1F8] px-2.5 py-1.5 rounded-lg mt-2.5 border border-[#CFD8EC]"></p>
+          </div>
+
+          <!-- Part II Calibration Summary -->
+          <div class="bg-[#F8F7F4] rounded-xl p-4 border border-[#E5E2DC]">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#5A6470]">Part II Calibration</span>
+            <div class="mt-2 space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-[#5A6470]">Attitude (97–98):</span>
+                <span id="res-cal-attitude" class="font-semibold text-[#1E242B]">Introverted</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-[#5A6470]">Mode (99–100):</span>
+                <span id="res-cal-mode" class="font-semibold text-[#1E242B]">Irrational (Perceiving)</span>
+              </div>
+            </div>
+            <p class="text-[11px] text-[#5A6470] mt-2.5 pt-2 border-t border-[#E5E2DC]">
+              Used to resolve ties within 3 points between your top two functions.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visual Bar Chart Card -->
+      <div class="bg-white border border-[#E5E2DC] rounded-2xl p-6 sm:p-8 shadow-sm print-card print-break-avoid">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="font-serif-editorial text-xl font-bold text-[#1E242B]">8-Function Score Distribution</h2>
+            <p class="text-xs text-[#5A6470] mt-0.5">Scores range from 12 (lowest) to 60 (highest) per cognitive function.</p>
+          </div>
+
+          <!-- Chart View Toggle -->
+          <div class="inline-flex rounded-xl bg-[#F8F7F4] p-1 border border-[#E5E2DC] no-print self-start sm:self-auto">
+            <button type="button" id="toggle-rank" onclick="setChartMode('rank')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-[#2B3A67] text-white">
+              Sort by Rank
+            </button>
+            <button type="button" id="toggle-axes" onclick="setChartMode('axes')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors text-[#5A6470] hover:text-[#1E242B]">
+              Compensatory Axes
+            </button>
+          </div>
+        </div>
+
+        <!-- Bar Chart Container -->
+        <div id="chart-container" class="space-y-4">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- 8-Function Detailed Breakdown -->
+      <div class="space-y-4">
+        <div>
+          <h2 class="font-serif-editorial text-xl font-bold text-[#1E242B]">Detailed Cognitive Function Breakdown</h2>
+          <p class="text-xs text-[#5A6470] mt-0.5">Ordered from your highest-scoring to lowest-scoring function.</p>
+        </div>
+        <div id="breakdown-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-auto py-6 border-t border-[#E5E2DC] text-center text-xs text-[#5A6470] no-print">
+    <div class="max-w-4xl mx-auto px-4">
+      Jungian Cognitive Function Assessment · Self-reflection inventory grounded in Carl Jung’s <em>Psychological Types</em> (1921).
+    </div>
+  </footer>
+
+  <!-- Custom Confirmation Modal for Retake / Start Fresh (No native confirm()) -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 no-print">
+    <div class="bg-white border border-[#E5E2DC] rounded-2xl max-w-md w-full p-6 shadow-xl">
+      <h3 class="font-serif-editorial text-xl font-bold text-[#1E242B]">Reset Assessment?</h3>
+      <p class="text-sm text-[#5A6470] mt-2 leading-relaxed">
+        This will clear all of your saved answers and start a fresh 100-question assessment. This action cannot be undone.
+      </p>
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-white hover:bg-[#F8F7F4] border border-[#E5E2DC] text-sm font-medium text-[#5A6470] transition-colors">
+          Cancel
+        </button>
+        <button type="button" onclick="confirmReset()" class="px-5 py-2 rounded-xl bg-[#B85D4B] hover:bg-[#9E4C3C] text-white text-sm font-semibold transition-colors">
+          Clear &amp; Start Fresh
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl bg-[#1E242B] text-white text-sm font-medium shadow-lg opacity-0 pointer-events-none translate-y-2 no-print">
+    Summary copied to clipboard!
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    /**
+     * 1. METADATA FOR THE 8 JUNGIAN COGNITIVE FUNCTIONS
+     */
+    const FUNCTIONS_META = {
+      Te: {
+        code: 'Te',
+        name: 'Extraverted Thinking',
+        mode: 'Rational',
+        attitude: 'Extraverted',
+        opposite: 'Fi',
+        family: 'Thinking',
+        color: '#2B3A67',
+        bg: '#EEF1F8',
+        desc: 'Organizes external systems using empirical evidence, measurable metrics, rules, and objective efficiency.'
+      },
+      Ti: {
+        code: 'Ti',
+        name: 'Introverted Thinking',
+        mode: 'Rational',
+        attitude: 'Introverted',
+        opposite: 'Fe',
+        family: 'Thinking',
+        color: '#3B5284',
+        bg: '#EEF1F8',
+        desc: 'Builds internally consistent logical models, refining exact definitions and underlying first principles.'
+      },
+      Fe: {
+        code: 'Fe',
+        name: 'Extraverted Feeling',
+        mode: 'Rational',
+        attitude: 'Extraverted',
+        opposite: 'Ti',
+        family: 'Feeling',
+        color: '#B85D4B',
+        bg: '#FAF0EE',
+        desc: 'Aligns with collective values, social harmony, interpersonal etiquette, and shared emotional atmosphere.'
+      },
+      Fi: {
+        code: 'Fi',
+        name: 'Introverted Feeling',
+        mode: 'Rational',
+        attitude: 'Introverted',
+        opposite: 'Te',
+        family: 'Feeling',
+        color: '#C46D5E',
+        bg: '#FAF0EE',
+        desc: 'Evaluates worth through deep, autonomous inner values, moral congruence, and individual authenticity.'
+      },
+      Se: {
+        code: 'Se',
+        name: 'Extraverted Sensation',
+        mode: 'Irrational',
+        attitude: 'Extraverted',
+        opposite: 'Ni',
+        family: 'Sensation',
+        color: '#3D6B52',
+        bg: '#EEF5F1',
+        desc: 'Engages directly with immediate physical reality, concrete sensory detail, and real-time responsiveness.'
+      },
+      Si: {
+        code: 'Si',
+        name: 'Introverted Sensation',
+        mode: 'Irrational',
+        attitude: 'Introverted',
+        opposite: 'Ne',
+        family: 'Sensation',
+        color: '#4E7E63',
+        bg: '#EEF5F1',
+        desc: 'Filters present sensory input through an internal archive of past impressions, memory, and continuity.'
+      },
+      Ne: {
+        code: 'Ne',
+        name: 'Extraverted Intuition',
+        mode: 'Irrational',
+        attitude: 'Extraverted',
+        opposite: 'Si',
+        family: 'Intuition',
+        color: '#6B447A',
+        bg: '#F4EFF7',
+        desc: 'Explores external possibilities, latent connections, emergent patterns, and divergent ideation.'
+      },
+      Ni: {
+        code: 'Ni',
+        name: 'Introverted Intuition',
+        mode: 'Irrational',
+        attitude: 'Introverted',
+        opposite: 'Se',
+        family: 'Intuition',
+        color: '#7E5490',
+        bg: '#F4EFF7',
+        desc: 'Synthesizes unconscious imagery and symbolic patterns into singular, convergent insights and foresight.'
+      }
+    };
+
+    /**
+     * Cross-reference table mapping Dominant + Auxiliary to 4-letter type codes
+     */
+    const CROSS_REF_MAP = {
+      'Te+Si': 'ESTJ', 'Te+Ni': 'ENTJ',
+      'Ti+Se': 'ISTP', 'Ti+Ne': 'INTP',
+      'Fe+Si': 'ESFJ', 'Fe+Ni': 'ENFJ',
+      'Fi+Se': 'ISFP', 'Fi+Ne': 'INFP',
+      'Se+Ti': 'ESTP', 'Se+Fi': 'ESFP',
+      'Si+Te': 'ISTJ', 'Si+Fe': 'ISFJ',
+      'Ne+Ti': 'ENTP', 'Ne+Fi': 'ENFP',
+      'Ni+Te': 'INTJ', 'Ni+Fe': 'INFJ'
+    };
+
+    /**
+     * 2. EXACT 96 PART I QUESTIONS (VERBATIM)
+     */
+    const PART1_QUESTIONS = [
+      { id: 1, fn: 'Te', text: 'I naturally organize tasks into measurable steps with clear deadlines and objective criteria for success.' },
+      { id: 2, fn: 'Ni', text: 'I often arrive at a sudden, clear conviction about how a situation will unfold before I can explain all the steps behind it.' },
+      { id: 3, fn: 'Fe', text: 'Walking into a room, I quickly pick up on the collective emotional climate and adjust my tone to keep people comfortable.' },
+      { id: 4, fn: 'Si', text: 'I rely heavily on proven methods and personal past experience when deciding how to handle a current problem.' },
+      { id: 5, fn: 'Ti', text: 'I instinctively dissect arguments to see if every piece fits together without internal contradictions.' },
+      { id: 6, fn: 'Se', text: 'I feel most alive when I am fully immersed in immediate physical sensations, movement, or real-time action.' },
+      { id: 7, fn: 'Fi', text: 'Before committing to a choice, I pause to check whether it feels deeply congruent with my private sense of integrity.' },
+      { id: 8, fn: 'Ne', text: 'A single comment or observation often sparks a rapid chain of unrelated ideas and "what if" scenarios in my mind.' },
+      { id: 9, fn: 'Ti', text: 'When someone uses a term loosely, I feel an urge to clarify its exact definition before continuing the discussion.' },
+      { id: 10, fn: 'Ne', text: 'I get energized by brainstorming multiple divergent possibilities rather than narrowing down to one final answer too quickly.' },
+      { id: 11, fn: 'Se', text: 'I notice concrete physical details in my immediate surroundings—such as lighting, posture, or textures—that others overlook.' },
+      { id: 12, fn: 'Fe', text: 'Maintaining relational harmony and making sure everyone feels included is a primary priority for me in group settings.' },
+      { id: 13, fn: 'Ni', text: 'I naturally look beneath surface events to discern a single underlying theme, trajectory, or symbolic meaning.' },
+      { id: 14, fn: 'Te', text: 'I prefer evaluating proposals based on external benchmarks, verifiable data, and practical return on effort.' },
+      { id: 15, fn: 'Si', text: 'I vividly remember the specific sensory atmosphere of past experiences and compare new situations against those internal benchmarks.' },
+      { id: 16, fn: 'Fi', text: 'Even when an entire group agrees on something, I quietly hold my ground if it clashes with my personal moral compass.' },
+      { id: 17, fn: 'Si', text: 'I notice immediately when a familiar routine, layout, or process has been subtly altered from its usual baseline.' },
+      { id: 18, fn: 'Fi', text: 'My deepest emotional reactions are usually experienced privately rather than expressed openly to the room.' },
+      { id: 19, fn: 'Te', text: 'When a workflow is inefficient, I feel compelled to restructure the roles, tools, or sequence to get faster results.' },
+      { id: 20, fn: 'Ne', text: 'I enjoy connecting ideas from completely different disciplines to see what novel concepts emerge.' },
+      { id: 21, fn: 'Fe', text: 'I often know what others need emotionally before they voice it, and I naturally step in to accommodate them.' },
+      { id: 22, fn: 'Ni', text: 'I prefer to distill complex, noisy information down into one cohesive conceptual vision or long-range forecast.' },
+      { id: 23, fn: 'Ti', text: 'I would rather build my own logical understanding of how a system works from first principles than simply memorize an instruction manual.' },
+      { id: 24, fn: 'Se', text: 'In a fast-moving crisis, I stay anchored in what is physically happening right now and react on the fly.' },
+      { id: 25, fn: 'Fe', text: 'I calibrate my feedback carefully based on how it will affect the recipient\'s morale and the wider group dynamic.' },
+      { id: 26, fn: 'Se', text: 'I learn best through hands-on experimentation and direct contact with the real world rather than abstract theory.' },
+      { id: 27, fn: 'Ni', text: 'Certain metaphors, images, or recurring patterns linger in my mind until they crystallize into a deep personal insight.' },
+      { id: 28, fn: 'Ti', text: 'I am comfortable challenging accepted conventions if their underlying reasoning does not hold up under scrutiny.' },
+      { id: 29, fn: 'Fi', text: 'I am strongly drawn to people, art, or causes that feel raw, authentic, and uncompromised by external trends.' },
+      { id: 30, fn: 'Ne', text: 'I easily spot hidden alternatives and workarounds when others assume there is only one viable path forward.' },
+      { id: 31, fn: 'Te', text: 'I value direct, candid communication that cuts straight to objective facts, accountability, and next actions.' },
+      { id: 32, fn: 'Si', text: 'I feel most grounded when my daily life has steady rhythms, reliable reference points, and well-established traditions.' },
+      { id: 33, fn: 'Ti', text: 'I enjoy refining mental models and categorizing principles purely for the satisfaction of intellectual precision.' },
+      { id: 34, fn: 'Se', text: 'I take tangible pleasure in aesthetics, craftsmanship, food, sound, or physical environments as they are in the moment.' },
+      { id: 35, fn: 'Fi', text: 'Compromising my core values for social convenience leaves me feeling deeply unsettled long afterward.' },
+      { id: 36, fn: 'Te', text: 'I naturally take charge of logistics, budgets, or scheduling when a group lacks clear external structure.' },
+      { id: 37, fn: 'Ne', text: 'Leaving options open excites me, whereas locking into a rigid, unchangeable plan feels restrictive.' },
+      { id: 38, fn: 'Si', text: 'When making a decision, I carefully review historical precedent to avoid repeating mistakes that have already been paid for.' },
+      { id: 39, fn: 'Ni', text: 'I spend significant mental energy anticipating how current trends will converge months or years down the line.' },
+      { id: 40, fn: 'Fe', text: 'Unresolved tension between people in my environment drains my focus until the atmosphere is smoothed over.' },
+      { id: 41, fn: 'Fi', text: 'I evaluate people less by their social polish and more by whether their motives feel genuine beneath the surface.' },
+      { id: 42, fn: 'Ne', text: 'During conversations, my mind frequently jumps ahead to tangential angles, playful analogies, or speculative questions.' },
+      { id: 43, fn: 'Si', text: 'I am acutely aware of internal bodily signals—such as hunger, fatigue, or temperature—and how they match past states.' },
+      { id: 44, fn: 'Ni', text: 'Stepping back into quiet reflection often allows an unconscious solution to surface fully formed.' },
+      { id: 45, fn: 'Se', text: 'I prefer taking concrete, visible action now over endlessly analyzing hypothetical outcomes that may never happen.' },
+      { id: 46, fn: 'Fe', text: 'I instinctively follow shared social customs and courtesies because they help communities function smoothly.' },
+      { id: 47, fn: 'Te', text: 'I judge the worth of an idea primarily by whether it can be executed reliably and produce measurable results.' },
+      { id: 48, fn: 'Ti', text: 'I can detach emotionally from a heated debate to examine the pure mechanics of each claim objectively.' },
+      { id: 49, fn: 'Fe', text: 'I frequently check in with trusted people to talk through feelings and confirm that our values and expectations align.' },
+      { id: 50, fn: 'Te', text: 'Setting clear standards, checklists, and performance metrics gives me confidence that a project is on track.' },
+      { id: 51, fn: 'Ti', text: 'I notice subtle logical loopholes or inconsistencies in explanations that most listeners glide right past.' },
+      { id: 52, fn: 'Se', text: 'I adapt smoothly to sudden changes in plans by reading the immediate physical cues and seizing the moment.' },
+      { id: 53, fn: 'Si', text: 'I take pride in preserving accurate details, records, and institutional memory so nothing valuable is lost over time.' },
+      { id: 54, fn: 'Fi', text: 'I have a distinct internal sense of what matters deeply to me, even when I struggle to put those convictions into words.' },
+      { id: 55, fn: 'Ne', text: 'I am often drawn to experimental, untested approaches simply to discover what might happen.' },
+      { id: 56, fn: 'Ni', text: 'I tend to narrow down to one compelling interpretation of an event rather than juggling ten equally weighted possibilities.' },
+      { id: 57, fn: 'Si', text: 'Familiar places, objects, or routines evoke rich, detailed impressions from earlier chapters of my life.' },
+      { id: 58, fn: 'Ni', text: 'I frequently perceive the hidden essence or deeper implication behind someone\'s words rather than taking them strictly at face value.' },
+      { id: 59, fn: 'Ne', text: 'I enjoy debating hypothetical scenarios and playing devil\'s advocate just to stretch the boundaries of a topic.' },
+      { id: 60, fn: 'Fi', text: 'I feel deep empathy for individuals who are misunderstood or pressured to conform against their true nature.' },
+      { id: 61, fn: 'Te', text: 'When faced with a chaotic situation, my first instinct is to impose order, assign priorities, and establish a timeline.' },
+      { id: 62, fn: 'Ti', text: 'Before accepting an expert\'s conclusion, I need to verify the internal logic myself until it makes complete sense to me.' },
+      { id: 63, fn: 'Fe', text: 'Expressing appreciation, encouragement, and warmth outwardly comes naturally to me when interacting with others.' },
+      { id: 64, fn: 'Se', text: 'I trust what I can directly see, hear, and verify in the physical present far more than speculation about hidden meanings.' },
+      { id: 65, fn: 'Te', text: 'I am comfortable making tough, impersonal decisions when the external evidence shows it is the most effective course.' },
+      { id: 66, fn: 'Fe', text: 'I naturally mirror the energy and communication style of the people around me to build rapid rapport.' },
+      { id: 67, fn: 'Se', text: 'Routine theoretical discussions quickly bore me unless there is a vivid, real-world application or tactile element involved.' },
+      { id: 68, fn: 'Ni', text: 'I often feel an inner sense of direction or purpose that quietly steers my major life choices over long spans of time.' },
+      { id: 69, fn: 'Ti', text: 'I prefer solving puzzles or diagnosing root causes independently rather than relying on group consensus.' },
+      { id: 70, fn: 'Si', text: 'Step-by-step reliability and careful preparation make me far more comfortable than improvising without a safety net.' },
+      { id: 71, fn: 'Ne', text: 'Even after a decision is made, I can easily imagine several alternative ways the situation could still evolve.' },
+      { id: 72, fn: 'Fi', text: 'I prefer forming a small number of deeply resonant, loyal bonds over maintaining broad social visibility.' },
+      { id: 73, fn: 'Ne', text: 'New environments excite me primarily because of the fresh concepts, perspectives, and unexpected synergies they spark.' },
+      { id: 74, fn: 'Fi', text: 'I regularly check in with my own emotional truth to make sure I am not simply adopting someone else\'s expectations.' },
+      { id: 75, fn: 'Ti', text: 'I organize knowledge into a private mental architecture where every principle connects cleanly to the others.' },
+      { id: 76, fn: 'Se', text: 'I am quick to spot physical opportunities in my environment and act on them without overthinking.' },
+      { id: 77, fn: 'Fe', text: 'When making a choice that affects others, I weigh the collective emotional impact heavily alongside the practical facts.' },
+      { id: 78, fn: 'Te', text: 'I get frustrated when discussions stay vague or circular without converging on concrete deliverables and ownership.' },
+      { id: 79, fn: 'Ni', text: 'When analyzing a complex problem, I look for the single pivotal lever that will shift the entire system over time.' },
+      { id: 80, fn: 'Si', text: 'I trust track records and demonstrated consistency far more than bold promises about untested breakthroughs.' },
+      { id: 81, fn: 'Ni', text: 'I often experience a strong sense of "knowing" the core pattern of a situation before all the external facts are gathered.' },
+      { id: 82, fn: 'Si', text: 'I prefer mastering established techniques thoroughly before attempting to reinvent them.' },
+      { id: 83, fn: 'Te', text: 'I naturally track progress against external targets and adjust resources quickly when results fall short.' },
+      { id: 84, fn: 'Fe', text: 'I actively work to bridge misunderstandings between people so that mutual goodwill is restored.' },
+      { id: 85, fn: 'Fi', text: 'My sense of right and wrong comes from quiet inner conviction rather than external rules or popular approval.' },
+      { id: 86, fn: 'Ne', text: 'I often start multiple creative or intellectual threads at once because each new idea opens another intriguing door.' },
+      { id: 87, fn: 'Se', text: 'I am acutely tuned in to physical timing, momentum, and sensory feedback while performing a skill or activity.' },
+      { id: 88, fn: 'Ti', text: 'I enjoy stripping away unnecessary complexity to uncover the exact underlying formula or mechanism driving a phenomenon.' },
+      { id: 89, fn: 'Se', text: 'I prefer experiencing life vividly in the here and now rather than living primarily inside memories or future projections.' },
+      { id: 90, fn: 'Ti', text: 'An explanation feels incomplete to me until I understand why it works logically, not just that it works.' },
+      { id: 91, fn: 'Fi', text: 'I am highly sensitive to subtle violations of personal dignity or authenticity, even when no formal rule was broken.' },
+      { id: 92, fn: 'Si', text: 'Comparing how things are done today against how they have worked reliably in the past helps me stay steady and accurate.' },
+      { id: 93, fn: 'Ni', text: 'My thinking tends to move inward toward singular, timeless archetypes and unifying perspectives rather than scattered details.' },
+      { id: 94, fn: 'Te', text: 'I rely on structured systems, documented procedures, and objective criteria to keep work fair and efficient.' },
+      { id: 95, fn: 'Fe', text: 'Seeing others uplifted or supported by something I contributed gives me an immediate, energizing sense of fulfillment.' },
+      { id: 96, fn: 'Ne', text: 'I naturally reframe problems from unusual angles, turning constraints into springboards for fresh possibilities.' }
+    ];
+
+    /**
+     * 3. EXACT 4 PART II CALIBRATION QUESTIONS (VERBATIM)
+     */
+    const PART2_QUESTIONS = [
+      {
+        id: 97,
+        title: 'Primary Orientation (E vs. I)',
+        prompt: 'When faced with an unfamiliar challenge, my first instinct is to:',
+        optionA: 'Engage outwardly—talk it through, test it in the environment, or take external action right away.',
+        optionB: 'Withdraw inwardly first—process it silently against my own internal framework before responding.'
+      },
+      {
+        id: 98,
+        title: 'Energy Flow (E vs. I)',
+        prompt: 'Over a typical week, I feel more psychologically replenished by:',
+        optionA: 'Active exchange with external people, events, and outer-world momentum.',
+        optionB: 'Extended, uninterrupted solitude to reflect, synthesize, and recharge internally.'
+      },
+      {
+        id: 99,
+        title: 'Cognitive Closure (Rational vs. Irrational)',
+        prompt: 'My mind feels most settled when I have:',
+        optionA: 'Evaluated a situation and reached a clear conclusion, principle, or decision.',
+        optionB: 'Stayed open to absorbing further impressions, sensory nuances, or emerging possibilities.'
+      },
+      {
+        id: 100,
+        title: 'Initial Reflex (Rational vs. Irrational)',
+        prompt: 'When encountering new information, my automatic impulse is to:',
+        optionA: 'Assess its logic, worth, or practical consequence right away.',
+        optionB: 'Take it in neutrally—noticing its concrete details or latent patterns—before judging it.'
+      }
+    ];
+
+    const LIKERT_LABELS = [
+      { val: 1, short: 'Rarely / Never' },
+      { val: 2, short: 'Slightly' },
+      { val: 3, short: 'Moderately' },
+      { val: 4, short: 'Usually' },
+      { val: 5, short: 'Strongly' }
+    ];
+
+    const STORAGE_KEY = 'jungian_100_assessment_v1';
+    const TOTAL_STEPS = 9; // Steps 1-8 = 12 Likert items each; Step 9 = 4 Part II items
+
+    /**
+     * 4. APPLICATION STATE
+     */
+    let state = {
+      answers: {}, // { 1: 4, ..., 97: 'B', ... }
+      currentStep: 1,
+      chartMode: 'rank', // 'rank' | 'axes'
+      lastProfile: null
+    };
+
+    /**
+     * 5. INITIALIZATION & STORAGE
+     */
+    function initApp() {
+      loadFromStorage();
+      updateWelcomeState();
+    }
+
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.answers = parsed.answers || {};
+            state.currentStep = parsed.currentStep || 1;
+          }
+        }
+      } catch (err) {
+        console.warn('Could not load saved progress:', err);
+      }
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          answers: state.answers,
+          currentStep: state.currentStep
+        }));
+      } catch (err) {
+        console.warn('Could not save progress:', err);
+      }
+    }
+
+    function getAnsweredCount() {
+      return Object.keys(state.answers).length;
+    }
+
+    /**
+     * 6. VIEW SWITCHING
+     */
+    function hideAllViews() {
+      document.getElementById('view-welcome').classList.add('hidden');
+      document.getElementById('view-assessment').classList.add('hidden');
+      document.getElementById('view-results').classList.add('hidden');
+      document.getElementById('assessment-header').classList.add('hidden');
+    }
+
+    function showWelcomeView() {
+      hideAllViews();
+      updateWelcomeState();
+      document.getElementById('view-welcome').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateWelcomeState() {
+      const count = getAnsweredCount();
+      const resumeBanner = document.getElementById('resume-banner');
+      const primaryActions = document.getElementById('welcome-primary-actions');
+      const resumeText = document.getElementById('resume-status-text');
+
+      if (count > 0) {
+        resumeBanner.classList.remove('hidden');
+        resumeText.textContent = `You have answered ${count} of 100 questions (${Math.round(count)}% complete).`;
+        document.getElementById('btn-begin').textContent = 'Continue Assessment';
+      } else {
+        resumeBanner.classList.add('hidden');
+        document.getElementById('btn-begin').textContent = 'Begin Assessment';
+      }
+      primaryActions.classList.remove('hidden');
+    }
+
+    function startAssessment() {
+      hideAllViews();
+      document.getElementById('assessment-header').classList.remove('hidden');
+      document.getElementById('view-assessment').classList.remove('hidden');
+      renderStep(state.currentStep);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resumeAssessment() {
+      startAssessment();
+    }
+
+    function reviewAnswers() {
+      state.currentStep = 1;
+      startAssessment();
+    }
+
+    /**
+     * 7. ASSESSMENT RENDERING & INTERACTION
+     */
+    function renderStep(step) {
+      state.currentStep = step;
+      saveToStorage();
+
+      // Hide validation banner when navigating
+      document.getElementById('validation-banner').classList.add('hidden');
+
+      // Update Header
+      const answeredCount = getAnsweredCount();
+      document.getElementById('header-step-label').textContent = `Step ${step} of ${TOTAL_STEPS}`;
+      document.getElementById('header-answered-count').textContent = answeredCount;
+      document.getElementById('header-progress-bar').style.width = `${answeredCount}%`;
+
+      const partBadge = document.getElementById('header-part-badge');
+      const pageHeading = document.getElementById('page-heading');
+      const pageSubheading = document.getElementById('page-subheading');
+      const scaleLegend = document.getElementById('scale-legend');
+
+      if (step <= 8) {
+        const startItem = (step - 1) * 12 + 1;
+        const endItem = step * 12;
+        partBadge.textContent = 'Part I · Likert Scale';
+        pageHeading.textContent = `Part I — Items ${startItem} to ${endItem}`;
+        pageSubheading.textContent = 'Rate each statement based on your natural, lifelong cognitive default.';
+        scaleLegend.classList.remove('sm:hidden');
+        scaleLegend.classList.add('sm:flex');
+      } else {
+        partBadge.textContent = 'Part II · Calibration';
+        pageHeading.textContent = 'Part II — Attitude & Mode Calibration (Items 97–100)';
+        pageSubheading.textContent = 'Choose A or B for each pair—even if both feel partly true, pick your primary default.';
+        scaleLegend.classList.add('sm:hidden');
+        scaleLegend.classList.remove('sm:flex');
+      }
+
+      renderStepPills();
+
+      const container = document.getElementById('questions-container');
+      container.innerHTML = '';
+
+      if (step <= 8) {
+        const startIdx = (step - 1) * 12;
+        const pageQuestions = PART1_QUESTIONS.slice(startIdx, startIdx + 12);
+
+        pageQuestions.forEach((q) => {
+          const currentVal = state.answers[q.id];
+          const card = document.createElement('div');
+          card.id = `q-card-${q.id}`;
+          card.className = `bg-white border rounded-2xl p-5 sm:p-6 shadow-xs transition-colors ${
+            currentVal ? 'border-[#D5D1C8]' : 'border-[#E5E2DC]'
+          }`;
+
+          let buttonsHtml = '';
+          LIKERT_LABELS.forEach((opt) => {
+            const isSelected = currentVal === opt.val;
+            buttonsHtml += `
+              <button type="button"
+                onclick="selectLikert(${q.id}, ${opt.val})"
+                class="likert-btn ${isSelected ? 'selected' : ''} flex flex-col items-center justify-center py-2.5 px-2 rounded-xl text-center cursor-pointer"
+                aria-label="Rate ${opt.val}: ${opt.short}">
+                <span class="text-base font-bold leading-none">${opt.val}</span>
+                <span class="text-[10px] sm:text-[11px] mt-1 font-medium opacity-85 leading-tight">${opt.short}</span>
+              </button>
+            `;
+          });
+
+          card.innerHTML = `
+            <div class="flex items-start gap-3 mb-4">
+              <span class="shrink-0 w-7 h-7 rounded-lg bg-[#F8F7F4] border border-[#E5E2DC] text-xs font-bold text-[#5A6470] flex items-center justify-center">
+                ${q.id}
+              </span>
+              <p class="text-[15px] sm:text-base text-[#1E242B] leading-relaxed font-medium pt-0.5">
+                ${q.text}
+              </p>
+            </div>
+            <div class="grid grid-cols-5 gap-2 sm:gap-3">
+              ${buttonsHtml}
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      } else {
+        // Render Part II Forced Choice Items 97-100
+        PART2_QUESTIONS.forEach((q) => {
+          const currentVal = state.answers[q.id];
+          const card = document.createElement('div');
+          card.id = `q-card-${q.id}`;
+          card.className = 'bg-white border border-[#E5E2DC] rounded-2xl p-5 sm:p-6 shadow-xs';
+
+          card.innerHTML = `
+            <div class="flex items-center gap-2.5 mb-2">
+              <span class="shrink-0 w-7 h-7 rounded-lg bg-[#F6F0E4] border border-[#E6D7BC] text-xs font-bold text-[#8C6D3F] flex items-center justify-center">
+                ${q.id}
+              </span>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#B08D57]">${q.title}</span>
+            </div>
+            <p class="text-base font-semibold text-[#1E242B] mb-4">${q.prompt}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button type="button" onclick="selectPart2(${q.id}, 'A')"
+                class="choice-card ${currentVal === 'A' ? 'selected' : ''} text-left p-4 rounded-xl flex items-start gap-3 cursor-pointer">
+                <span class="shrink-0 w-6 h-6 rounded-full ${currentVal === 'A' ? 'bg-[#2B3A67] text-white' : 'bg-[#F8F7F4] text-[#5A6470] border border-[#E5E2DC]'} text-xs font-bold flex items-center justify-center mt-0.5">A</span>
+                <span class="text-sm text-[#1E242B] leading-relaxed">${q.optionA}</span>
+              </button>
+              <button type="button" onclick="selectPart2(${q.id}, 'B')"
+                class="choice-card ${currentVal === 'B' ? 'selected' : ''} text-left p-4 rounded-xl flex items-start gap-3 cursor-pointer">
+                <span class="shrink-0 w-6 h-6 rounded-full ${currentVal === 'B' ? 'bg-[#2B3A67] text-white' : 'bg-[#F8F7F4] text-[#5A6470] border border-[#E5E2DC]'} text-xs font-bold flex items-center justify-center mt-0.5">B</span>
+                <span class="text-sm text-[#1E242B] leading-relaxed">${q.optionB}</span>
+              </button>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      }
+
+      // Update Bottom Navigation Buttons
+      const prevBtn = document.getElementById('btn-prev-page');
+      const nextBtn = document.getElementById('btn-next-page');
+      const calcBtn = document.getElementById('btn-calculate');
+
+      prevBtn.disabled = step === 1;
+      if (step < TOTAL_STEPS) {
+        nextBtn.classList.remove('hidden');
+        calcBtn.classList.add('hidden');
+      } else {
+        nextBtn.classList.add('hidden');
+        calcBtn.classList.remove('hidden');
+      }
+    }
+
+    function renderStepPills() {
+      const container = document.getElementById('step-nav-pills');
+      container.innerHTML = '';
+
+      for (let s = 1; s <= TOTAL_STEPS; s++) {
+        const isCurrent = s === state.currentStep;
+        const isComplete = isStepComplete(s);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => {
+          renderStep(s);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        let classes = 'step-pill flex-1 min-w-[34px] py-1 px-2 rounded-lg text-xs font-semibold border text-center cursor-pointer ';
+        if (isCurrent) {
+          classes += 'bg-[#2B3A67] text-white border-[#2B3A67] shadow-xs';
+        } else if (isComplete) {
+          classes += 'bg-[#EEF5F1] text-[#3D6B52] border-[#C5DEC9] hover:bg-[#E1EFE7]';
+        } else {
+          classes += 'bg-white text-[#5A6470] border-[#E5E2DC] hover:border-[#2B3A67]';
+        }
+
+        btn.className = classes;
+        btn.textContent = s === 9 ? 'II' : `${s}`;
+        btn.title = s === 9 ? 'Step 9: Part II Calibration' : `Step ${s}: Items ${(s - 1) * 12 + 1}–${s * 12}`;
+        container.appendChild(btn);
+      }
+    }
+
+    function isStepComplete(step) {
+      if (step <= 8) {
+        const start = (step - 1) * 12 + 1;
+        for (let id = start; id < start + 12; id++) {
+          if (!state.answers[id]) return false;
+        }
+        return true;
+      } else {
+        return !!(state.answers[97] && state.answers[98] && state.answers[99] && state.answers[100]);
+      }
+    }
+
+    function selectLikert(id, val) {
+      state.answers[id] = val;
+      saveToStorage();
+
+      // Update UI for just this card to avoid jarring full re-render
+      const card = document.getElementById(`q-card-${id}`);
+      if (card) {
+        const btns = card.querySelectorAll('.likert-btn');
+        btns.forEach((b, idx) => {
+          if (idx + 1 === val) b.classList.add('selected');
+          else b.classList.remove('selected');
+        });
+      }
+      updateHeaderProgress();
+    }
+
+    function selectPart2(id, choice) {
+      state.answers[id] = choice;
+      saveToStorage();
+      renderStep(9);
+    }
+
+    function updateHeaderProgress() {
+      const count = getAnsweredCount();
+      document.getElementById('header-answered-count').textContent = count;
+      document.getElementById('header-progress-bar').style.width = `${count}%`;
+      renderStepPills();
+    }
+
+    function prevPage() {
+      if (state.currentStep > 1) {
+        renderStep(state.currentStep - 1);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function nextPage() {
+      if (state.currentStep < TOTAL_STEPS) {
+        renderStep(state.currentStep + 1);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    /**
+     * 8. VALIDATION & JUMP TO UNANSWERED
+     */
+    function getUnansweredItems() {
+      const missing = [];
+      for (let i = 1; i <= 100; i++) {
+        if (!state.answers[i]) missing.push(i);
+      }
+      return missing;
+    }
+
+    function attemptCalculate() {
+      const missing = getUnansweredItems();
+      if (missing.length > 0) {
+        const missingPages = new Set();
+        missing.forEach((id) => {
+          const page = id <= 96 ? Math.ceil(id / 12) : 9;
+          missingPages.add(page);
+        });
+        const pagesList = Array.from(missingPages).sort((a, b) => a - b).map(p => p === 9 ? 'Step 9 (Part II)' : `Step ${p}`).join(', ');
+        document.getElementById('validation-details').textContent = `${missing.length} unanswered item(s) remaining on: ${pagesList}.`;
+        document.getElementById('validation-banner').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      const profile = calculateProfile();
+      state.lastProfile = profile;
+      renderResultsDashboard(profile);
+    }
+
+    function jumpToFirstUnanswered() {
+      const missing = getUnansweredItems();
+      if (missing.length === 0) return;
+      const firstId = missing[0];
+      const targetStep = firstId <= 96 ? Math.ceil(firstId / 12) : 9;
+      renderStep(targetStep);
+      setTimeout(() => {
+        const el = document.getElementById(`q-card-${firstId}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('ring-2', 'ring-[#B85D4B]');
+          setTimeout(() => el.classList.remove('ring-2', 'ring-[#B85D4B]'), 2200);
+        }
+      }, 80);
+    }
+
+    /**
+     * 9. SCORING & TIE-BREAKER ENGINE
+     */
+    function calculateProfile() {
+      const scores = { Te: 0, Ti: 0, Fe: 0, Fi: 0, Se: 0, Si: 0, Ne: 0, Ni: 0 };
+
+      PART1_QUESTIONS.forEach((q) => {
+        const val = Number(state.answers[q.id]) || 0;
+        scores[q.fn] += val;
+      });
+
+      // Build ranked array descending by score
+      let ranked = Object.keys(scores).map((code) => ({
+        code,
+        score: scores[code],
+        ...FUNCTIONS_META[code]
+      }));
+      ranked.sort((a, b) => b.score - a.score);
+
+      // Part II Calibration
+      const q97 = state.answers[97];
+      const q98 = state.answers[98];
+      const q99 = state.answers[99];
+      const q100 = state.answers[100];
+
+      let calAttitude = 'Balanced / Mixed';
+      if (q97 === 'A' && q98 === 'A') calAttitude = 'Extraverted';
+      else if (q97 === 'B' && q98 === 'B') calAttitude = 'Introverted';
+
+      let calMode = 'Balanced / Mixed';
+      if (q99 === 'A' && q100 === 'A') calMode = 'Rational';
+      else if (q99 === 'B' && q100 === 'B') calMode = 'Irrational';
+
+      // Tie-Breaker Logic: Top1.score - Top2.score <= 3
+      const top1 = ranked[0];
+      const top2 = ranked[1];
+      const isCloseTie = (top1.score - top2.score) <= 3;
+
+      let tieBreakerInfo = {
+        triggered: isCloseTie,
+        swapped: false,
+        contender1: top1,
+        contender2: top2,
+        points1: 0,
+        points2: 0,
+        explanation: ''
+      };
+
+      if (isCloseTie) {
+        let p1 = 0;
+        let p2 = 0;
+
+        if (calAttitude === 'Extraverted' || calAttitude === 'Introverted') {
+          if (top1.attitude === calAttitude) p1 += 1;
+          if (top2.attitude === calAttitude) p2 += 1;
+        }
+        if (calMode === 'Rational' || calMode === 'Irrational') {
+          if (top1.mode === calMode) p1 += 1;
+          if (top2.mode === calMode) p2 += 1;
+        }
+
+        tieBreakerInfo.points1 = p1;
+        tieBreakerInfo.points2 = p2;
+
+        if (p2 > p1) {
+          // Swap Top2 into Dominant position
+          ranked[0] = top2;
+          ranked[1] = top1;
+          tieBreakerInfo.swapped = true;
+          tieBreakerInfo.explanation =
+            `Your top two functions, ${top1.name} (${top1.code}: ${top1.score}/60) and ${top2.name} (${top2.code}: ${top2.score}/60), were within 3 points. ` +
+            `Based on Part II (Attitude: ${calAttitude}; Mode: ${calMode}), ${top2.code} earned ${p2} calibration match point(s) vs. ${p1} for ${top1.code}, elevating ${top2.name} (${top2.code}) as your Dominant function.`;
+        } else if (p1 > p2) {
+          tieBreakerInfo.explanation =
+            `Your top two functions, ${top1.name} (${top1.code}: ${top1.score}/60) and ${top2.name} (${top2.code}: ${top2.score}/60), were within 3 points. ` +
+            `Part II calibration (Attitude: ${calAttitude}; Mode: ${calMode}) confirmed ${top1.name} (${top1.code}) as your Dominant function (${p1} match point(s) vs. ${p2} for ${top2.code}).`;
+        } else {
+          tieBreakerInfo.explanation =
+            `Your top two functions, ${top1.name} (${top1.code}: ${top1.score}/60) and ${top2.name} (${top2.code}: ${top2.score}/60), were within 3 points, and Part II calibration (Attitude: ${calAttitude}; Mode: ${calMode}) matched both equally (${p1} vs. ${p2}). ` +
+            `${top1.name} (${top1.code}) retains the Dominant position by raw score.`;
+        }
+      }
+
+      const dominant = ranked[0];
+
+      // Auxiliary Function: Highest-scoring function with OPPOSITE mode AND OPPOSITE attitude
+      const oppositeMode = dominant.mode === 'Rational' ? 'Irrational' : 'Rational';
+      const oppositeAttitude = dominant.attitude === 'Extraverted' ? 'Introverted' : 'Extraverted';
+
+      const oppModeOppAttCandidates = ranked.filter(
+        (f) => f.mode === oppositeMode && f.attitude === oppositeAttitude
+      );
+      const auxiliary = oppModeOppAttCandidates[0];
+
+      // Check if an opposite-mode function with the SAME attitude scored higher (classical Jungian nuance)
+      const oppModeSameAttCandidates = ranked.filter(
+        (f) => f.mode === oppositeMode && f.attitude === dominant.attitude
+      );
+      const highestSameAttOppMode = oppModeSameAttCandidates[0];
+      const hasSameAttNuance = highestSameAttOppMode && highestSameAttOppMode.score > auxiliary.score;
+
+      // Inferior Function: Exact structural opposite of Dominant
+      const inferiorCode = dominant.opposite;
+      const inferiorRankIdx = ranked.findIndex((f) => f.code === inferiorCode);
+      const inferior = ranked[inferiorRankIdx];
+      const inferiorRank = inferiorRankIdx + 1;
+      const inferiorIsHigh = inferiorRank <= 4; // Top half of scores
+
+      const crossRefCode = CROSS_REF_MAP[`${dominant.code}+${auxiliary.code}`] || '';
+
+      return {
+        scores,
+        ranked,
+        dominant,
+        auxiliary,
+        highestSameAttOppMode,
+        hasSameAttNuance,
+        inferior,
+        inferiorRank,
+        inferiorIsHigh,
+        crossRefCode,
+        calAttitude,
+        calMode,
+        tieBreakerInfo
+      };
+    }
+
+    /**
+     * 10. RENDER RESULTS DASHBOARD
+     */
+    function renderResultsDashboard(profile) {
+      hideAllViews();
+      document.getElementById('view-results').classList.remove('hidden');
+
+      // Print date
+      document.getElementById('print-date').textContent = `Generated on ${new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}`;
+
+      // Hero Summary
+      document.getElementById('res-dominant-title').textContent = `${profile.dominant.name} (${profile.dominant.code})`;
+      document.getElementById('res-dominant-desc').textContent = profile.dominant.desc;
+      document.getElementById('res-dominant-score').textContent = profile.dominant.score;
+      document.getElementById('res-crossref-badge').textContent = `${profile.dominant.code} + ${profile.auxiliary.code} · ${profile.crossRefCode}`;
+
+      // Tie-Breaker Banner
+      const tbBanner = document.getElementById('tie-breaker-banner');
+      if (profile.tieBreakerInfo.triggered) {
+        tbBanner.classList.remove('hidden');
+        document.getElementById('tie-breaker-text').textContent = profile.tieBreakerInfo.explanation;
+      } else {
+        tbBanner.classList.add('hidden');
+      }
+
+      // Auxiliary Card
+      document.getElementById('res-aux-title').textContent = `${profile.auxiliary.name} (${profile.auxiliary.code})`;
+      document.getElementById('res-aux-score').textContent = `${profile.auxiliary.score}/60`;
+      document.getElementById('res-aux-meta').textContent = `${profile.auxiliary.mode} · ${profile.auxiliary.attitude} (Balancing Ally)`;
+
+      const auxNuanceEl = document.getElementById('res-aux-nuance');
+      if (profile.hasSameAttNuance) {
+        auxNuanceEl.classList.remove('hidden');
+        auxNuanceEl.textContent = `Jungian Nuance: ${profile.highestSameAttOppMode.name} (${profile.highestSameAttOppMode.code}: ${profile.highestSameAttOppMode.score}/60) scored higher in the same attitude as your dominant function.`;
+      } else {
+        auxNuanceEl.classList.add('hidden');
+      }
+
+      // Inferior Card
+      document.getElementById('res-inf-title').textContent = `${profile.inferior.name} (${profile.inferior.code})`;
+      document.getElementById('res-inf-score').textContent = `${profile.inferior.score}/60`;
+      document.getElementById('res-inf-rank').textContent = `Rank #${profile.inferiorRank} of 8 · Structural opposite of ${profile.dominant.code}`;
+
+      const infNoteEl = document.getElementById('res-inf-note');
+      if (profile.inferiorIsHigh) {
+        infNoteEl.classList.remove('hidden');
+        infNoteEl.textContent = `Note: Your inferior function ranked in the top half (#${profile.inferiorRank}). In Jungian psychology, this often reflects conscious mid-life integration or a well-trained professional persona.`;
+      } else {
+        infNoteEl.classList.add('hidden');
+      }
+
+      // Part II Calibration
+      document.getElementById('res-cal-attitude').textContent = profile.calAttitude;
+      document.getElementById('res-cal-mode').textContent =
+        profile.calMode === 'Rational' ? 'Rational (Judging)' :
+        profile.calMode === 'Irrational' ? 'Irrational (Perceiving)' : 'Balanced / Mixed';
+
+      // Render Bar Chart & Detailed Breakdown
+      renderBarChart(profile);
+      renderBreakdownGrid(profile);
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function setChartMode(mode) {
+      state.chartMode = mode;
+      const btnRank = document.getElementById('toggle-rank');
+      const btnAxes = document.getElementById('toggle-axes');
+
+      if (mode === 'rank') {
+        btnRank.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-[#2B3A67] text-white';
+        btnAxes.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors text-[#5A6470] hover:text-[#1E242B]';
+      } else {
+        btnAxes.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors bg-[#2B3A67] text-white';
+        btnRank.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors text-[#5A6470] hover:text-[#1E242B]';
+      }
+
+      if (state.lastProfile) {
+        renderBarChart(state.lastProfile);
+      }
+    }
+
+    function getRoleBadgeHtml(code, profile) {
+      if (code === profile.dominant.code) {
+        return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#2B3A67] text-white">Dominant</span>`;
+      }
+      if (code === profile.auxiliary.code) {
+        return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#F6F0E4] text-[#8C6D3F] border border-[#E6D7BC]">Auxiliary</span>`;
+      }
+      if (code === profile.inferior.code) {
+        return `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-[#F3F4F6] text-[#5A6470] border border-[#D1D5DB]">Inferior</span>`;
+      }
+      return '';
+    }
+
+    function buildBarRowHtml(fnObj, profile) {
+      // Scale bar width from 12 (min) to 60 (max), with a small minimum visual width
+      const pctOfMax = Math.round((fnObj.score / 60) * 100);
+      const scaledPct = Math.max(6, Math.round(((fnObj.score - 12) / 48) * 100));
+      const badge = getRoleBadgeHtml(fnObj.code, profile);
+
+      return `
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold w-7" style="color: ${fnObj.color};">${fnObj.code}</span>
+              <span class="font-medium text-[#1E242B]">${fnObj.name}</span>
+              ${badge}
+            </div>
+            <div class="shrink-0 font-semibold text-[#1E242B]">
+              ${fnObj.score}<span class="text-[#5A6470] font-normal">/60</span>
+              <span class="text-xs text-[#5A6470] ml-1">(${pctOfMax}%)</span>
+            </div>
+          </div>
+          <div class="w-full h-3.5 bg-[#F1EFEA] rounded-full overflow-hidden border border-[#E5E2DC]">
+            <div class="h-full rounded-full bar-fill" style="width: ${scaledPct}%; background-color: ${fnObj.color};"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBarChart(profile) {
+      const container = document.getElementById('chart-container');
+      container.innerHTML = '';
+
+      if (state.chartMode === 'rank') {
+        profile.ranked.forEach((fnObj) => {
+          const wrapper = document.createElement('div');
+          wrapper.innerHTML = buildBarRowHtml(fnObj, profile);
+          container.appendChild(wrapper);
+        });
+      } else {
+        // Group by Jungian Compensatory Axes
+        const axes = [
+          { label: 'Rational Axis · Extraverted Thinking ↔ Introverted Feeling', pair: ['Te', 'Fi'] },
+          { label: 'Rational Axis · Introverted Thinking ↔ Extraverted Feeling', pair: ['Ti', 'Fe'] },
+          { label: 'Irrational Axis · Extraverted Sensation ↔ Introverted Intuition', pair: ['Se', 'Ni'] },
+          { label: 'Irrational Axis · Introverted Sensation ↔ Extraverted Intuition', pair: ['Si', 'Ne'] }
+        ];
+
+        axes.forEach((axis) => {
+          const box = document.createElement('div');
+          box.className = 'p-4 rounded-xl bg-[#F8F7F4] border border-[#E5E2DC] space-y-3';
+          const f1 = profile.ranked.find((f) => f.code === axis.pair[0]);
+          const f2 = profile.ranked.find((f) => f.code === axis.pair[1]);
+
+          box.innerHTML = `
+            <div class="text-xs font-semibold uppercase tracking-wider text-[#5A6470]">${axis.label}</div>
+            ${buildBarRowHtml(f1, profile)}
+            ${buildBarRowHtml(f2, profile)}
+          `;
+          container.appendChild(box);
+        });
+      }
+    }
+
+    function renderBreakdownGrid(profile) {
+      const grid = document.getElementById('breakdown-grid');
+      grid.innerHTML = '';
+
+      profile.ranked.forEach((fnObj, index) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white border border-[#E5E2DC] rounded-2xl p-5 shadow-xs print-card print-break-avoid flex flex-col justify-between';
+        const badge = getRoleBadgeHtml(fnObj.code, profile);
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center" style="background-color: ${fnObj.bg}; color: ${fnObj.color};">
+                  #${index + 1}
+                </span>
+                <h3 class="font-serif-editorial text-base font-bold text-[#1E242B]">${fnObj.name} (${fnObj.code})</h3>
+              </div>
+              <span class="text-sm font-bold shrink-0" style="color: ${fnObj.color};">${fnObj.score}/60</span>
+            </div>
+            <div class="flex items-center gap-2 mb-3 flex-wrap">
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-[#F8F7F4] text-[#5A6470] border border-[#E5E2DC]">${fnObj.mode}</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-[#F8F7F4] text-[#5A6470] border border-[#E5E2DC]">${fnObj.attitude}</span>
+              ${badge}
+            </div>
+            <p class="text-xs sm:text-sm text-[#5A6470] leading-relaxed">${fnObj.desc}</p>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    /**
+     * 11. SAMPLE PROFILE GENERATOR (Demonstrates scoring, charts & tie-breaker)
+     */
+    function loadSampleProfile() {
+      // Realistic Ni-Te profile with a close Ni (51) vs Ti (49) tie-breaker resolved by Part II
+      const targetAverages = {
+        Ni: 4.25, // ~51
+        Ti: 4.08, // ~49
+        Te: 3.92, // ~47
+        Fi: 3.25, // ~39
+        Ne: 3.08, // ~37
+        Si: 2.50, // ~30
+        Fe: 2.17, // ~26
+        Se: 1.83  // ~22
+      };
+
+      const sampleAnswers = {};
+      const counts = { Te: 0, Ti: 0, Fe: 0, Fi: 0, Se: 0, Si: 0, Ne: 0, Ni: 0 };
+
+      PART1_QUESTIONS.forEach((q) => {
+        const idx = counts[q.fn]++;
+        const base = Math.floor(targetAverages[q.fn]);
+        const frac = targetAverages[q.fn] - base;
+        // Distribute +1 deterministically across the 12 items to hit exact target sums
+        const extra = idx < Math.round(frac * 12) ? 1 : 0;
+        sampleAnswers[q.id] = Math.min(5, Math.max(1, base + extra));
+      });
+
+      // Part II: Introverted (B, B) + Irrational (B, B) -> favors Ni over Ti
+      sampleAnswers[97] = 'B';
+      sampleAnswers[98] = 'B';
+      sampleAnswers[99] = 'B';
+      sampleAnswers[100] = 'B';
+
+      state.answers = sampleAnswers;
+      state.currentStep = 9;
+      saveToStorage();
+
+      const profile = calculateProfile();
+      state.lastProfile = profile;
+      renderResultsDashboard(profile);
+      showToast('Loaded Sample Profile (Ni–Te with Tie-Breaker)');
+    }
+
+    /**
+     * 12. UTILITY CONTROLS: COPY SUMMARY, RESET MODAL, TOAST
+     */
+    function copySummary() {
+      if (!state.lastProfile) return;
+      const p = state.lastProfile;
+      const lines = [
+        'JUNGIAN COGNITIVE FUNCTION ASSESSMENT — PROFILE SUMMARY',
+        '=======================================================',
+        `Dominant (Superior) Function: ${p.dominant.name} (${p.dominant.code}) — ${p.dominant.score}/60`,
+        `Auxiliary Function: ${p.auxiliary.name} (${p.auxiliary.code}) — ${p.auxiliary.score}/60`,
+        `Inferior Function (Shadow): ${p.inferior.name} (${p.inferior.code}) — ${p.inferior.score}/60 (Rank #${p.inferiorRank})`,
+        `Cross-Reference Type: ${p.dominant.code} + ${p.auxiliary.code} (${p.crossRefCode})`,
+        `Part II Calibration: Attitude = ${p.calAttitude} | Mode = ${p.calMode}`,
+        '',
+        'ALL 8 COGNITIVE FUNCTION SCORES (Ranked):',
+        ...p.ranked.map((f, i) => `${i + 1}. ${f.code} (${f.name}): ${f.score}/60`)
+      ];
+
+      if (p.tieBreakerInfo.triggered) {
+        lines.push('', `Tie-Breaker Note: ${p.tieBreakerInfo.explanation}`);
+      }
+
+      const text = lines.join('\n');
+
+      // Use execCommand('copy') for reliable iFrame compatibility
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Profile summary copied to clipboard!');
+      } catch (err) {
+        showToast('Could not copy automatically. Please use Print / Save PDF.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function confirmReset() {
+      state.answers = {};
+      state.currentStep = 1;
+      state.lastProfile = null;
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {
+        console.warn(err);
+      }
+      closeResetModal();
+      showWelcomeView();
+      showToast('Assessment reset.');
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2', 'pointer-events-none');
+      }, 2800);
+    }
+
+    // Boot application on load
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
